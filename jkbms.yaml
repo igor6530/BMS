@@ -71,19 +71,19 @@ jk_bms_ble:
 switch:
   - platform: ble_client
     ble_client_id: ble_bms_1
-    name: "1. Bluetooth зв'язок"
+    name: "1A Bluetooth зв'язок"
     web_server:
       sorting_group_id: group_bms1
       sorting_weight: 1
   - platform: ble_client
     ble_client_id: ble_bms_2
-    name: "2. Bluetooth зв'язок"
+    name: "2A Bluetooth зв'язок"
     web_server:
       sorting_group_id: group_bms2
       sorting_weight: 1
   - platform: ble_client
     ble_client_id: ble_bms_3
-    name: "3. Bluetooth зв'язок"
+    name: "3A Bluetooth зв'язок"
     web_server:
       sorting_group_id: group_bms3
       sorting_weight: 1
@@ -93,7 +93,7 @@ sensor:
   # КАРТКА 1: СУМАРНІ ПОКАЗНИКИ (ТІЛЬКИ 1 + 2)
   # ==========================================
   - platform: template
-    name: "1+2 Середній заряд"
+    name: "12A Середній заряд"
     unit_of_measurement: "%"
     accuracy_decimals: 1
     update_interval: 5s
@@ -105,7 +105,7 @@ sensor:
       sorting_weight: 1
 
   - platform: template
-    name: "1+2 Загальний струм"
+    name: "12B Загальний струм"
     unit_of_measurement: "A"
     accuracy_decimals: 2
     update_interval: 5s
@@ -117,7 +117,7 @@ sensor:
       sorting_weight: 2
 
   - platform: template
-    name: "1+2 Загальна потужність"
+    name: "12C Загальна потужність"
     unit_of_measurement: "W"
     accuracy_decimals: 1
     update_interval: 5s
@@ -135,45 +135,45 @@ sensor:
     jk_bms_ble_id: bms1
     state_of_charge:
       id: bms1_soc
-      name: "1. Заряд"
+      name: "1B Заряд"
       web_server:
         sorting_group_id: group_bms1
         sorting_weight: 2
     total_voltage:
       id: bms1_volt
-      name: "1. Напруга"
+      name: "1C Напруга"
       web_server:
         sorting_group_id: group_bms1
         sorting_weight: 3
     current:
       id: bms1_cur
-      name: "1. Струм"
+      name: "1D Струм"
       web_server:
         sorting_group_id: group_bms1
         sorting_weight: 4
     power:
       id: bms1_pwr
-      name: "1. Потужність"
+      name: "1E Потужність"
       web_server:
         sorting_group_id: group_bms1
         sorting_weight: 5
     delta_cell_voltage:
-      name: "1. Розбаланс"
+      name: "1F Розбаланс"
       web_server:
         sorting_group_id: group_bms1
         sorting_weight: 6
     min_cell_voltage:
-      name: "1. Мін. комірка"
+      name: "1G Мін. комірка"
       web_server:
         sorting_group_id: group_bms1
         sorting_weight: 7
     max_cell_voltage:
-      name: "1. Макс. комірка"
+      name: "1H Макс. комірка"
       web_server:
         sorting_group_id: group_bms1
         sorting_weight: 8
     temperature_sensor_1:
-      name: "1. Температура"
+      name: "1I Температура"
       web_server:
         sorting_group_id: group_bms1
         sorting_weight: 9
@@ -185,45 +185,45 @@ sensor:
     jk_bms_ble_id: bms2
     state_of_charge:
       id: bms2_soc
-      name: "2. Заряд"
+      name: "2B Заряд"
       web_server:
         sorting_group_id: group_bms2
         sorting_weight: 2
     total_voltage:
       id: bms2_volt
-      name: "2. Напруга"
+      name: "2C Напруга"
       web_server:
         sorting_group_id: group_bms2
         sorting_weight: 3
     current:
       id: bms2_cur
-      name: "2. Струм"
+      name: "2D Струм"
       web_server:
         sorting_group_id: group_bms2
         sorting_weight: 4
     power:
       id: bms2_pwr
-      name: "2. Потужність"
+      name: "2E Потужність"
       web_server:
         sorting_group_id: group_bms2
         sorting_weight: 5
     delta_cell_voltage:
-      name: "2. Розбаланс"
+      name: "2F Розбаланс"
       web_server:
         sorting_group_id: group_bms2
         sorting_weight: 6
     min_cell_voltage:
-      name: "2. Мін. комірка"
+      name: "2G Мін. комірка"
       web_server:
         sorting_group_id: group_bms2
         sorting_weight: 7
     max_cell_voltage:
-      name: "2. Макс. комірка"
+      name: "2H Макс. комірка"
       web_server:
         sorting_group_id: group_bms2
         sorting_weight: 8
     temperature_sensor_1:
-      name: "2. Температура"
+      name: "2I Температура"
       web_server:
         sorting_group_id: group_bms2
         sorting_weight: 9
@@ -234,42 +234,42 @@ sensor:
   - platform: jk_bms_ble
     jk_bms_ble_id: bms3
     state_of_charge:
-      name: "3. Заряд"
+      name: "3B Заряд"
       web_server:
         sorting_group_id: group_bms3
         sorting_weight: 2
     total_voltage:
-      name: "3. Напруга"
+      name: "3C Напруга"
       web_server:
         sorting_group_id: group_bms3
         sorting_weight: 3
     current:
-      name: "3. Струм"
+      name: "3D Струм"
       web_server:
         sorting_group_id: group_bms3
         sorting_weight: 4
     power:
-      name: "3. Потужність"
+      name: "3E Потужність"
       web_server:
         sorting_group_id: group_bms3
         sorting_weight: 5
     delta_cell_voltage:
-      name: "3. Розбаланс"
+      name: "3F Розбаланс"
       web_server:
         sorting_group_id: group_bms3
         sorting_weight: 6
     min_cell_voltage:
-      name: "3. Мін. комірка"
+      name: "3G Мін. комірка"
       web_server:
         sorting_group_id: group_bms3
         sorting_weight: 7
     max_cell_voltage:
-      name: "3. Макс. комірка"
+      name: "3H Макс. комірка"
       web_server:
         sorting_group_id: group_bms3
         sorting_weight: 8
     temperature_sensor_1:
-      name: "3. Температура"
+      name: "3I Температура"
       web_server:
         sorting_group_id: group_bms3
         sorting_weight: 9
