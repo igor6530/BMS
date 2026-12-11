@@ -1,0 +1,17 @@
+name: Build ESPHome Firmware
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: esphome/build-action@v4
+        with:
+          yaml_file: jkbms.yaml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: .esphome/build/jk-bms-monitor/.pioenvs/jk-bms-monitor/firmware.factory.bin
