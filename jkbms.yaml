@@ -28,6 +28,9 @@ web_server:
   port: 80
   version: 3
   local: true
+  auth:
+    username: admin
+    password: "MyBmsPassword2026" # <-- При желании поменяйте пароль здесь
   sorting_groups:
     - id: group_sum_1_2
       name: "⚡ Разом: Батарея 1 + 2"
@@ -231,11 +234,16 @@ sensor:
       web_server:
         sorting_group_id: group_bms2
         sorting_weight: 8
-    temperature_sensor_1:
-      name: "2I Температура"
+    temperature_sensor_2:
+      name: "2I Температура (датчик 2)"
       web_server:
         sorting_group_id: group_bms2
         sorting_weight: 9
+    power_tube_temperature:
+      name: "2J Температура плати БМС"
+      web_server:
+        sorting_group_id: group_bms2
+        sorting_weight: 10
 
   # ==========================================
   # КАРТКА 4: БАТАРЕЯ 3 (ОКРЕМО)
