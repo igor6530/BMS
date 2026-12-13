@@ -4,8 +4,14 @@ esphome:
 
 esp32:
   board: esp32-s3-devkitc-1
+  variant: esp32s3
+  flash_size: 16MB
   framework:
     type: esp-idf
+
+psram:
+  mode: octal
+  speed: 80MHz
 
 wifi:
   ssid: "MaLuTkA-ext2"
@@ -14,6 +20,9 @@ wifi:
     static_ip: 192.168.1.150
     gateway: 192.168.1.1
     subnet: 255.255.255.0
+  ap:
+    ssid: "JK-BMS-Fallback"
+    password: "12345678"
 
 web_server:
   port: 80
