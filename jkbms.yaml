@@ -28,9 +28,9 @@ web_server:
   port: 80
   version: 3
   local: true
-  auth: true
-    username: admin
-    password: "Oksana123" # <-- При желании поменяйте пароль здесь
+  auth:
+    username: Oksana
+    password: "Oksana123"
   sorting_groups:
     - id: group_sum_1_2
       name: "⚡ Разом: Батарея 1 + 2"
@@ -47,6 +47,7 @@ web_server:
 
 ota:
   - platform: esphome
+  - platform: web_server
 
 logger:
   level: INFO
