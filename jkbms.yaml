@@ -30,7 +30,7 @@ web_server:
   local: true
   auth:
     username: admin
-    password: "MyBmsPassword2026" # <-- При желании поменяйте пароль здесь
+    password: "Oksana123" # <-- При желании поменяйте пароль здесь
   sorting_groups:
     - id: group_sum_1_2
       name: "⚡ Разом: Батарея 1 + 2"
