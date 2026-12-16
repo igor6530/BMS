@@ -8,6 +8,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #0f172a; color: #f8fafc; padding: 14px; border-radius: 16px;
       max-width: 960px; margin: 10px auto; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      position: relative; z-index: 9999;
     }
     .jk-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .jk-title { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
@@ -96,8 +97,14 @@
     </div>
   `;
 
-  window.addEventListener('DOMContentLoaded', () => {
-    document.body.insertBefore(dash, document.body.firstChild);
+  function mount() {
+    if (!document.body) {
+      setTimeout(mount, 50);
+      return;
+    }
+    if (!document.getElementById('jk-dash')) {
+      document.body.insertBefore(dash, document.body.firstChild);
+    }
     const appRoot = document.querySelector('esp-app');
     let hidden = false;
     document.getElementById('toggle-raw').onclick = (e) => {
@@ -105,7 +112,8 @@
       if (appRoot) appRoot.style.display = hidden ? 'none' : 'block';
       e.target.textContent = hidden ? 'Показати стандартний список' : 'Сховати стандартний список';
     };
-  });
+  }
+  mount();
 
   function colorClass(val) {
     if (val > 0.05) return 'val-pos';
@@ -194,10 +202,3 @@
         fMode.style.color = '#94a3b8';
       }
 
-      history.push(value);
-      if (history.length > MAX_POINTS) history.shift();
-      drawChart();
-    }
-  }
-
-  const evtSource = new EventSource('/events');
