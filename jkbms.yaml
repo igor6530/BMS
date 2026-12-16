@@ -29,8 +29,8 @@ web_server:
   version: 3
   local: true
   auth:
-    username: Oksana
-    password: "Oksana123"
+    username: хххххх
+    password: "хххххх"
   sorting_groups:
     - id: group_sum_1_2
       name: "⚡ Разом: Батарея 1 + 2"
