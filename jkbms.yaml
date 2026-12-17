@@ -14,8 +14,8 @@ psram:
   speed: 80MHz
 
 wifi:
-  ssid: "ВАШ_WI_FI"
-  password: "ВАШ_ПАРОЛЬ_WI_FI"
+  ssid: "MaLuTkA-ext2"
+  password: "Oksana123"
   manual_ip:
     static_ip: 192.168.1.150
     gateway: 192.168.1.1
@@ -30,8 +30,8 @@ web_server:
   local: true
   js_include: "dashboard.js"
   auth:
-    username: xxx
-    password: "xxx"
+    username: Oksana
+    password: "Oksana123"
   sorting_groups:
     - id: group_total
       name: "⚡ Разом: Батарея 1 + 2"
