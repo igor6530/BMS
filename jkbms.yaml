@@ -1,17 +1,10 @@
 esphome:
   name: jk-bms-monitor
   friendly_name: Монітор JK BMS
-  includes:
-    - dash_page.h
-  on_boot:
-    priority: -100
-    then:
-      - lambda: |-
-          web_server_base::global_web_server->add_handler(new DashHandler());
 
 esp32:
   board: esp32-s3-devkitc-1
-  variant: es ещёp32s3
+  variant: esp32s3
   flash_size: 16MB
   framework:
     type: esp-idf
@@ -33,24 +26,11 @@ wifi:
 
 web_server:
   port: 80
-  version: 3
-  local: true
+  version: 2
+  js_include: "dashboard.js"
   auth:
     username: Oksana
     password: "Oksana123"
-  sorting_groups:
-    - id: group_total
-      name: "⚡ Разом: Батарея 1 + 2"
-      sorting_weight: 10
-    - id: group_bms1
-      name: "🔋 Батарея 1"
-      sorting_weight: 20
-    - id: group_bms2
-      name: "🔋 Батарея 2"
-      sorting_weight: 30
-    - id: group_bms3
-      name: "🔋 Батарея 3 (Окрема)"
-      sorting_weight: 40
 
 ota:
   - platform: esphome
@@ -93,28 +73,21 @@ switch:
     ble_client_id: ble_bms_1
     name: "1A Bluetooth зв'язок"
     restore_mode: ALWAYS_ON
-    web_server: { sorting_group_id: group_bms1, sorting_weight: 1 }
   - platform: ble_client
     ble_client_id: ble_bms_2
     name: "2A Bluetooth зв'язок"
     restore_mode: ALWAYS_ON
-    web_server: { sorting_group_id: group_bms2, sorting_weight: 1 }
   - platform: ble_client
     ble_client_id: ble_bms_3
     name: "3A Bluetooth зв'язок"
     restore_mode: ALWAYS_ON
-    web_server: { sorting_group_id: group_bms3, sorting_weight: 1 }
 
 sensor:
-  # ==========================================
-  # КАРТКА 1: СУМАРНІ ПОКАЗНИКИ (ТІЛЬКИ 1 + 2)
-  # ==========================================
   - platform: template
     name: "12A Середній заряд"
     unit_of_measurement: "%"
     accuracy_decimals: 1
     update_interval: 5s
-    web_server: { sorting_group_id: group_total, sorting_weight: 1 }
     lambda: |-
       if (isnan(id(bms1_soc).state) || isnan(id(bms2_soc).state)) return {};
       return (id(bms1_soc).state + id(bms2_soc).state) / 2.0;
@@ -124,7 +97,6 @@ sensor:
     unit_of_measurement: "A"
     accuracy_decimals: 2
     update_interval: 5s
-    web_server: { sorting_group_id: group_total, sorting_weight: 2 }
     lambda: |-
       if (isnan(id(bms1_cur).state) || isnan(id(bms2_cur).state)) return {};
       return id(bms1_cur).state + id(bms2_cur).state;
@@ -134,108 +106,73 @@ sensor:
     unit_of_measurement: "W"
     accuracy_decimals: 1
     update_interval: 5s
-    web_server: { sorting_group_id: group_total, sorting_weight: 3 }
     lambda: |-
       if (isnan(id(bms1_pwr).state) || isnan(id(bms2_pwr).state)) return {};
       return id(bms1_pwr).state + id(bms2_pwr).state;
 
-  # ==========================================
-  # КАРТКА 2: БАТАРЕЯ 1
-  # ==========================================
   - platform: jk_bms_ble
     jk_bms_ble_id: bms1
     state_of_charge:
       id: bms1_soc
       name: "1B Заряд"
-      web_server: { sorting_group_id: group_bms1, sorting_weight: 2 }
     total_voltage:
       id: bms1_volt
       name: "1C Напруга"
-      web_server: { sorting_group_id: group_bms1, sorting_weight: 3 }
     current:
       id: bms1_cur
       name: "1D Струм"
-      web_server: { sorting_group_id: group_bms1, sorting_weight: 4 }
     power:
       id: bms1_pwr
       name: "1E Потужність"
-      web_server: { sorting_group_id: group_bms1, sorting_weight: 5 }
     delta_cell_voltage:
       name: "1F Розбаланс"
-      web_server: { sorting_group_id: group_bms1, sorting_weight: 6 }
     min_cell_voltage:
       name: "1G Мін. комірка"
-      web_server: { sorting_group_id: group_bms1, sorting_weight: 7 }
     max_cell_voltage:
       name: "1H Макс. комірка"
-      web_server: { sorting_group_id: group_bms1, sorting_weight: 8 }
     temperature_sensor_1:
       name: "1I Температура"
-      web_server: { sorting_group_id: group_bms1, sorting_weight: 9 }
 
-  # ==========================================
-  # КАРТКА 3: БАТАРЕЯ 2
-  # ==========================================
   - platform: jk_bms_ble
     jk_bms_ble_id: bms2
     state_of_charge:
       id: bms2_soc
       name: "2B Заряд"
-      web_server: { sorting_group_id: group_bms2, sorting_weight: 2 }
     total_voltage:
       id: bms2_volt
       name: "2C Напруга"
-      web_server: { sorting_group_id: group_bms2, sorting_weight: 3 }
     current:
       id: bms2_cur
       name: "2D Струм"
-      web_server: { sorting_group_id: group_bms2, sorting_weight: 4 }
     power:
       id: bms2_pwr
       name: "2E Потужність"
-      web_server: { sorting_group_id: group_bms2, sorting_weight: 5 }
     delta_cell_voltage:
       name: "2F Розбаланс"
-      web_server: { sorting_group_id: group_bms2, sorting_weight: 6 }
     min_cell_voltage:
       name: "2G Мін. комірка"
-      web_server: { sorting_group_id: group_bms2, sorting_weight: 7 }
     max_cell_voltage:
       name: "2H Макс. комірка"
-      web_server: { sorting_group_id: group_bms2, sorting_weight: 8 }
     temperature_sensor_2:
       name: "2I Температура (датчик 2)"
-      web_server: { sorting_group_id: group_bms2, sorting_weight: 9 }
     power_tube_temperature:
       name: "2J Температура плати БМС"
-      web_server: { sorting_group_id: group_bms2, sorting_weight: 10 }
 
-  # ==========================================
-  # КАРТКА 4: БАТАРЕЯ 3 (ОКРЕМО)
-  # ==========================================
   - platform: jk_bms_ble
     jk_bms_ble_id: bms3
     state_of_charge:
       name: "3B Заряд"
-      web_server: { sorting_group_id: group_bms3, sorting_weight: 2 }
     total_voltage:
       name: "3C Напруга"
-      web_server: { sorting_group_id: group_bms3, sorting_weight: 3 }
     current:
       name: "3D Струм"
-      web_server: { sorting_group_id: group_bms3, sorting_weight: 4 }
     power:
       name: "3E Потужність"
-      web_server: { sorting_group_id: group_bms3, sorting_weight: 5 }
     delta_cell_voltage:
       name: "3F Розбаланс"
-      web_server: { sorting_group_id: group_bms3, sorting_weight: 6 }
     min_cell_voltage:
       name: "3G Мін. комірка"
-      web_server: { sorting_group_id: group_bms3, sorting_weight: 7 }
     max_cell_voltage:
       name: "3H Макс. комірка"
-      web_server: { sorting_group_id: group_bms3, sorting_weight: 8 }
     temperature_sensor_1:
       name: "3I Температура"
-      web_server: { sorting_group_id: group_bms3, sorting_weight: 9 }
