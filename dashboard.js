@@ -27,17 +27,17 @@ style.textContent='#jk-dash{font-family:-apple-system,BlinkMacSystemFont,"Segoe 
 document.head.appendChild(style);
 var cardsHtml='';
 for(var i=1;i<=3;i++){
-var extra=(i===3)?' (Окрема)':'';
-cardsHtml+='<div class="jk-card" id="card-b'+i+'"><div class="jk-card-title" style="display:flex;justify-content:space-between"><span>🔋 Батарея '+i+extra+'</span><span id="v-'+i+'B" style="color:#f8fafc;font-size:15px">--%</span></div><div class="soc-bar"><div class="soc-fill" id="bar-'+i+'" style="width:0%"></div></div><div class="bat-row"><span>Напруга</span><strong id="v-'+i+'C">-- V</strong></div><div class="bat-row"><span>Струм</span><strong id="v-'+i+'D">-- A</strong></div><div class="bat-row"><span>Потужність</span><strong id="v-'+i+'E">-- W</strong></div><div class="bat-row"><span>Розбаланс</span><strong id="v-'+i+'F">-- V</strong></div><div class="bat-row"><span>Комірки (мін/макс)</span><span><strong id="v-'+i+'G">--</strong> / <strong id="v-'+i+'H">--</strong></span></div><div class="bat-row"><span>Температура</span><strong id="v-'+i+'I">-- °C</strong></div></div>';
+var extra=(i===3)?' (\u041e\u043a\u0440\u0435\u043c\u0430)':'';
+cardsHtml+='<div class="jk-card" id="card-b'+i+'"><div class="jk-card-title" style="display:flex;justify-content:space-between"><span>\uD83D\uDD0B \u0411\u0430\u0442\u0430\u0440\u0435\u044f '+i+extra+'</span><span id="v-'+i+'B" style="color:#f8fafc;font-size:15px">--%</span></div><div class="soc-bar"><div class="soc-fill" id="bar-'+i+'" style="width:0%"></div></div><div class="bat-row"><span>\u041d\u0430\u043f\u0440\u0443\u0433\u0430</span><strong id="v-'+i+'C">-- V</strong></div><div class="bat-row"><span>\u0421\u0442\u0440\u0443\u043c</span><strong id="v-'+i+'D">-- A</strong></div><div class="bat-row"><span>\u041f\u043e\u0442\u0443\u0436\u043d\u0456\u0441\u0442\u044c</span><strong id="v-'+i+'E">-- W</strong></div><div class="bat-row"><span>\u0420\u043e\u0437\u0431\u0430\u043b\u0430\u043d\u0441</span><strong id="v-'+i+'F">-- V</strong></div><div class="bat-row"><span>\u041a\u043e\u043c\u0456\u0440\u043a\u0438 (\u043c\u0456\u043d/\u043c\u0430\u043a\u0441)</span><span><strong id="v-'+i+'G">--</strong> / <strong id="v-'+i+'H">--</strong></span></div><div class="bat-row"><span>\u0422\u0435\u043c\u043f\u0435\u0440\u0430\u0442\u0443\u0440\u0430</span><strong id="v-'+i+'I">-- \u00B0C</strong></div></div>';
 }
 var dash=document.createElement('div');
 dash.id='jk-dash';
-dash.innerHTML='<div class="jk-header"><div class="jk-title">⚡ Монітор JK BMS <span id="jk-status" style="font-size:12px;color:#22c55e">● Онлайн</span></div><button class="jk-btn" id="toggle-raw">Сховати стандартний список</button></div><div class="jk-grid"><div class="jk-card" id="card-main"><div class="jk-card-title">⚡ Разом: Батарея 1 + 2</div><div style="display:flex;align-items:center;justify-content:space-between"><div><div class="big-num" id="v-12C">-- W</div><div class="sub-num" id="v-12B">-- A</div></div><svg width="88" height="88" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="#0f172a" stroke-width="10" fill="none"/><circle id="arc-soc" cx="50" cy="50" r="40" stroke="#22c55e" stroke-width="10" fill="none" stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" transform="rotate(-90 50 50)"/><text id="t-12A" x="50" y="55" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="bold">--%</text></svg></div><div class="flow-box"><div class="flow-node"><div class="flow-icon">☀️🔌</div><div class="flow-label">Заряд</div></div><div class="flow-line"><div class="flow-dots" id="flow-in"></div></div><div class="flow-node"><div class="flow-icon">🔋</div><div class="flow-label" id="flow-mode">Очікування</div></div><div class="flow-line"><div class="flow-dots" id="flow-out"></div></div><div class="flow-node"><div class="flow-icon">🏠</div><div class="flow-label">Дім</div></div></div></div><div class="jk-card"><div class="jk-card-title">📈 Графік потужності (W)</div><canvas id="pwr-chart" width="340" height="120"></canvas></div></div><div class="jk-grid" style="margin-top:12px">'+cardsHtml+'</div>';
+dash.innerHTML='<div class="jk-header"><div class="jk-title">\u26A1 \u041c\u043e\u043d\u0456\u0442\u043e\u0440 JK BMS <span id="jk-status" style="font-size:12px;color:#22c55e">\u25CF \u041e\u043d\u043b\u0430\u0439\u043d</span></div><button class="jk-btn" id="toggle-raw">\u0421\u0445\u043e\u0432\u0430\u0442\u0438 \u0441\u043f\u0438\u0441\u043e\u043a</button></div><div class="jk-grid"><div class="jk-card" id="card-main"><div class="jk-card-title">\u26A1 \u0420\u0430\u0437\u043e\u043c: \u0411\u0430\u0442\u0430\u0440\u0435\u044f 1 + 2</div><div style="display:flex;align-items:center;justify-content:space-between"><div><div class="big-num" id="v-12C">-- W</div><div class="sub-num" id="v-12B">-- A</div></div><svg width="88" height="88" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" stroke="#0f172a" stroke-width="10" fill="none"/><circle id="arc-soc" cx="50" cy="50" r="40" stroke="#22c55e" stroke-width="10" fill="none" stroke-dasharray="251.2" stroke-dashoffset="251.2" stroke-linecap="round" transform="rotate(-90 50 50)"/><text id="t-12A" x="50" y="55" text-anchor="middle" fill="#f8fafc" font-size="18" font-weight="bold">--%</text></svg></div><div class="flow-box"><div class="flow-node"><div class="flow-icon">\u2600\uFE0F\uD83D\uDD0C</div><div class="flow-label">\u0417\u0430\u0440\u044f\u0434</div></div><div class="flow-line"><div class="flow-dots" id="flow-in"></div></div><div class="flow-node"><div class="flow-icon">\uD83D\uDD0B</div><div class="flow-label" id="flow-mode">\u041e\u0447\u0456\u043a\u0443\u0432\u0430\u043d\u043d\u044f</div></div><div class="flow-line"><div class="flow-dots" id="flow-out"></div></div><div class="flow-node"><div class="flow-icon">\uD83C\uDFE0</div><div class="flow-label">\u0414\u0456\u043c</div></div></div></div><div class="jk-card"><div class="jk-card-title">\uD83D\uDCC8 \u0413\u0440\u0430\u0444\u0456\u043a \u043f\u043e\u0442\u0443\u0436\u043d\u043e\u0441\u0442\u0456 (W)</div><canvas id="pwr-chart" width="340" height="120"></canvas></div></div><div class="jk-grid" style="margin-top:12px">'+cardsHtml+'</div>';
 function mount(){
 if(!document.body){setTimeout(mount,50);return}
 if(!document.getElementById('jk-dash')){document.body.insertBefore(dash,document.body.firstChild)}
 var appRoot=document.querySelector('esp-app'),hidden=false;
-document.getElementById('toggle-raw').onclick=function(e){hidden=!hidden;if(appRoot)appRoot.style.display=hidden?'none':'block';e.target.textContent=hidden?'Показати стандартний список':'Сховати стандартний список'};
+document.getElementById('toggle-raw').onclick=function(e){hidden=!hidden;if(appRoot)appRoot.style.display=hidden?'none':'block';e.target.textContent=hidden?'\u041f\u043e\u043a\u0430\u0437\u0430\u0442\u0438 \u0441\u043f\u0438\u0441\u043e\u043a':'\u0421\u0445\u043e\u0432\u0430\u0442\u0438 \u0441\u043f\u0438\u0441\u043e\u043a'};
 }
 mount();
 function colorClass(val){return val>0.05?'val-pos':(val<-0.05?'val-neg':'val-zero')}
@@ -66,18 +66,18 @@ if(code==='12C'&&!isNaN(value)){
 var card=document.getElementById('card-main'),fIn=document.getElementById('flow-in'),fOut=document.getElementById('flow-out'),fMode=document.getElementById('flow-mode');
 if(card&&fIn&&fOut&&fMode){
 card.classList.remove('bg-pos','bg-neg');fIn.className='flow-dots';fOut.className='flow-dots';
-if(value>5){card.classList.add('bg-pos');fIn.classList.add('anim-charge');fMode.textContent='Заряд';fMode.style.color='#22c55e'}
-else if(value<-5){card.classList.add('bg-neg');fOut.classList.add('anim-discharge');fMode.textContent='Розряд';fMode.style.color='#ef4444'}
-else{fMode.textContent='Очікування';fMode.style.color='#94a3b8'}
+if(value>5){card.classList.add('bg-pos');fIn.classList.add('anim-charge');fMode.textContent='\u0417\u0430\u0440\u044f\u0434';fMode.style.color='#22c55e'}
+else if(value<-5){card.classList.add('bg-neg');fOut.classList.add('anim-discharge');fMode.textContent='\u0420\u043e\u0437\u0440\u044f\u0434';fMode.style.color='#ef4444'}
+else{fMode.textContent='\u041e\u0447\u0456\u043a\u0443\u0432\u0430\u043d\u043d\u044f';fMode.style.color='#94a3b8'}
 }
 history.push(value);if(history.length>MAX_POINTS)history.shift();drawChart();
 }
 }
 function connectEvents(){
 var statusEl=document.getElementById('jk-status'),es=new EventSource('/events');
-es.onopen=function(){if(statusEl){statusEl.textContent='● Онлайн';statusEl.style.color='#22c55e'}};
+es.onopen=function(){if(statusEl){statusEl.textContent='\u25CF \u041e\u043d\u043b\u0430\u0439\u043d';statusEl.style.color='#22c55e'}};
 es.addEventListener('state',function(e){try{var data=JSON.parse(e.data);updateUI(data.name,parseFloat(data.value),data.state)}catch(err){}});
-es.onerror=function(){if(statusEl){statusEl.textContent='● Перепідключення...';statusEl.style.color='#ef4444'}};
+es.onerror=function(){if(statusEl){statusEl.textContent='\u25CF \u041f\u0435\u0440\u0435\u043f\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u043d\u044f...';statusEl.style.color='#ef4444'}};
 }
 connectEvents();
 })();
