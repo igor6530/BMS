@@ -119,11 +119,12 @@ es.onerror=function(){statusEl.textContent='● Перепідключення..
 
 class DashHandler : public AsyncWebHandler {
  public:
-  bool canHandle(AsyncWebServerRequest *request) override {
-    return request->url() == "/dash" && request->method() == HTTP_GET;
+  bool canHandle(AsyncWebServerRequest *request) const override {
+    char buf[32];
+    return request->url_to(buf) == "/dash" && request->method() == HTTP_GET;
   }
   void handleRequest(AsyncWebServerRequest *request) override {
-    AsyncWebServerResponse *response = request->beginResponse_P(200, "text/html; charset=utf-8", DASH_HTML);
+    AsyncWebServerResponse *response = request->beginResponse(200, "text/html; charset=utf-8", DASH_HTML);
     request->send(response);
   }
 };
