@@ -27,7 +27,7 @@ wifi:
 web_server:
   port: 80
   version: 2
-  js_url: ""
+  local: true
   js_include: "dashboard.js"
   auth:
     username: Oksana
