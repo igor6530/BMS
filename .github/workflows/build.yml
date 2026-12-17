@@ -11,14 +11,10 @@ jobs:
     container:
       image: ghcr.io/esphome/esphome:latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Compile ESPHome
-        run: esphome compile jkbms.yaml
-
-      - name: Upload firmware artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/checkout@v4
+      - run: esphome compile jkbms.yaml
+      - run: find . -name "firmware*.bin" -exec cp {} . \;
+      - uses: actions/upload-artifact@v4
         with:
           name: jk-bms-firmware
-        path: "**/firmware*.bin"
+          path: firmware*.bin
