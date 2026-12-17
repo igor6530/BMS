@@ -7,11 +7,11 @@ esphome:
     priority: -100
     then:
       - lambda: |-
-          web_server::global_web_server->add_handler(new DashHandler());
+          web_server_base::global_web_server->add_handler(new DashHandler());
 
 esp32:
   board: esp32-s3-devkitc-1
-  variant: esp32s3
+  variant: es ещёp32s3
   flash_size: 16MB
   framework:
     type: esp-idf
