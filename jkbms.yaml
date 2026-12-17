@@ -73,12 +73,15 @@ switch:
   - platform: ble_client
     ble_client_id: ble_bms_1
     name: "1A Bluetooth зв'язок"
+    restore_mode: ALWAYS_ON
   - platform: ble_client
     ble_client_id: ble_bms_2
     name: "2A Bluetooth зв'язок"
+    restore_mode: ALWAYS_ON
   - platform: ble_client
     ble_client_id: ble_bms_3
     name: "3A Bluetooth зв'язок"
+    restore_mode: ALWAYS_ON
 
 sensor:
   # ==========================================
