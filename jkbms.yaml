@@ -89,8 +89,12 @@ sensor:
     accuracy_decimals: 1
     update_interval: 5s
     lambda: |-
-      if (isnan(id(bms1_soc).state) || isnan(id(bms2_soc).state)) return {};
-      return (id(bms1_soc).state + id(bms2_soc).state) / 2.0;
+      bool v1 = !isnan(id(bms1_soc).state);
+      bool v2 = !isnan(id(bms2_soc).state);
+      if (v1 && v2) return (id(bms1_soc).state + id(bms2_soc).state) / 2.0;
+      if (v1) return id(bms1_soc).state;
+      if (v2) return id(bms2_soc).state;
+      return {};
 
   - platform: template
     name: "12B Загальний струм"
@@ -98,8 +102,12 @@ sensor:
     accuracy_decimals: 2
     update_interval: 5s
     lambda: |-
-      if (isnan(id(bms1_cur).state) || isnan(id(bms2_cur).state)) return {};
-      return id(bms1_cur).state + id(bms2_cur).state;
+      bool v1 = !isnan(id(bms1_cur).state);
+      bool v2 = !isnan(id(bms2_cur).state);
+      if (v1 && v2) return id(bms1_cur).state + id(bms2_cur).state;
+      if (v1) return id(bms1_cur).state;
+      if (v2) return id(bms2_cur).state;
+      return {};
 
   - platform: template
     name: "12C Загальна потужність"
@@ -107,19 +115,26 @@ sensor:
     accuracy_decimals: 1
     update_interval: 5s
     lambda: |-
-      if (isnan(id(bms1_pwr).state) || isnan(id(bms2_pwr).state)) return {};
-      return id(bms1_pwr).state + id(bms2_pwr).state;
+      bool v1 = !isnan(id(bms1_pwr).state);
+      bool v2 = !isnan(id(bms2_pwr).state);
+      if (v1 && v2) return id(bms1_pwr).state + id(bms2_pwr).state;
+      if (v1) return id(bms1_pwr).state;
+      if (v2) return id(bms2_pwr).state;
+      return {};
 
   - platform: template
-    name: "12D Залишок енергії (1+2)"
+    name: "12D Залишок енергії 1+2"
     id: bat12_wh
     unit_of_measurement: "Вт·год"
     accuracy_decimals: 0
     update_interval: 5s
     lambda: |-
-      if (isnan(id(bms1_soc).state) || isnan(id(bms2_soc).state)) return {};
-      float avg_soc = (id(bms1_soc).state + id(bms2_soc).state) / 2.0;
-      return (avg_soc / 100.0) * 3072.0;
+      bool v1 = !isnan(id(bms1_soc).state);
+      bool v2 = !isnan(id(bms2_soc).state);
+      if (v1 && v2) return ((id(bms1_soc).state + id(bms2_soc).state) / 200.0) * 3072.0;
+      if (v1) return (id(bms1_soc).state / 100.0) * 1536.0;
+      if (v2) return (id(bms2_soc).state / 100.0) * 1536.0;
+      return {};
 
   - platform: template
     name: "1J Залишок енергії"
@@ -224,14 +239,16 @@ sensor:
 
 text_sensor:
   - platform: template
-    name: "12E Час роботи (1+2)"
+    name: "12E Час роботи 1+2"
     id: bat12_time
     update_interval: 5s
     lambda: |-
-      if (isnan(id(bms1_soc).state) || isnan(id(bms2_soc).state) || isnan(id(bms1_pwr).state) || isnan(id(bms2_pwr).state)) return {"---"};
-      float pwr = id(bms1_pwr).state + id(bms2_pwr).state;
-      float soc = (id(bms1_soc).state + id(bms2_soc).state) / 2.0;
-      float cap = 3072.0;
+      bool v1 = !isnan(id(bms1_soc).state) && !isnan(id(bms1_pwr).state);
+      bool v2 = !isnan(id(bms2_soc).state) && !isnan(id(bms2_pwr).state);
+      if (!v1 && !v2) return {"---"};
+      float pwr = (v1 ? id(bms1_pwr).state : 0) + (v2 ? id(bms2_pwr).state : 0);
+      float soc = (v1 && v2) ? ((id(bms1_soc).state + id(bms2_soc).state) / 2.0) : (v1 ? id(bms1_soc).state : id(bms2_soc).state);
+      float cap = (v1 && v2) ? 3072.0 : 1536.0;
       char buf[32];
       if (pwr < -5.0) {
         float hours = (cap * (soc / 100.0)) / (-pwr);
@@ -251,7 +268,7 @@ text_sensor:
       return {"Очікування"};
 
   - platform: template
-    name: "3K Час роботи (АКБ 3)"
+    name: "3K Час роботи АКБ 3"
     id: bat3_time
     update_interval: 5s
     lambda: |-
