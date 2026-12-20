@@ -29,8 +29,8 @@ web_server:
   version: 2
   js_include: "dashboard.js"
   auth:
-    username: ххх
-    password: "хххх"
+    username: Oksana
+    password: "Oksana123"
 
 ota:
   - platform: esphome
