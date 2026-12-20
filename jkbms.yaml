@@ -29,8 +29,8 @@ web_server:
   version: 2
   js_include: "dashboard.js"
   auth:
-    username: Oksana
-    password: "Oksana123"
+    username: ххх
+    password: "хххх"
 
 ota:
   - platform: esphome
@@ -110,6 +110,47 @@ sensor:
       if (isnan(id(bms1_pwr).state) || isnan(id(bms2_pwr).state)) return {};
       return id(bms1_pwr).state + id(bms2_pwr).state;
 
+  - platform: template
+    name: "12D Залишок енергії (1+2)"
+    id: bat12_wh
+    unit_of_measurement: "Вт·год"
+    accuracy_decimals: 0
+    update_interval: 5s
+    lambda: |-
+      if (isnan(id(bms1_soc).state) || isnan(id(bms2_soc).state)) return {};
+      float avg_soc = (id(bms1_soc).state + id(bms2_soc).state) / 2.0;
+      return (avg_soc / 100.0) * 3072.0;
+
+  - platform: template
+    name: "1J Залишок енергії"
+    id: bat1_wh
+    unit_of_measurement: "Вт·год"
+    accuracy_decimals: 0
+    update_interval: 5s
+    lambda: |-
+      if (isnan(id(bms1_soc).state)) return {};
+      return (id(bms1_soc).state / 100.0) * 1536.0;
+
+  - platform: template
+    name: "2K Залишок енергії"
+    id: bat2_wh
+    unit_of_measurement: "Вт·год"
+    accuracy_decimals: 0
+    update_interval: 5s
+    lambda: |-
+      if (isnan(id(bms2_soc).state)) return {};
+      return (id(bms2_soc).state / 100.0) * 1536.0;
+
+  - platform: template
+    name: "3J Залишок енергії"
+    id: bat3_wh
+    unit_of_measurement: "Вт·год"
+    accuracy_decimals: 0
+    update_interval: 5s
+    lambda: |-
+      if (isnan(id(bms3_soc).state)) return {};
+      return (id(bms3_soc).state / 100.0) * 5324.8;
+
   - platform: jk_bms_ble
     jk_bms_ble_id: bms1
     state_of_charge:
@@ -161,12 +202,16 @@ sensor:
   - platform: jk_bms_ble
     jk_bms_ble_id: bms3
     state_of_charge:
+      id: bms3_soc
       name: "3B Заряд"
     total_voltage:
+      id: bms3_volt
       name: "3C Напруга"
     current:
+      id: bms3_cur
       name: "3D Струм"
     power:
+      id: bms3_pwr
       name: "3E Потужність"
     delta_cell_voltage:
       name: "3F Розбаланс"
@@ -176,3 +221,58 @@ sensor:
       name: "3H Макс. комірка"
     temperature_sensor_1:
       name: "3I Температура"
+
+text_sensor:
+  - platform: template
+    name: "12E Час роботи (1+2)"
+    id: bat12_time
+    update_interval: 5s
+    lambda: |-
+      if (isnan(id(bms1_soc).state) || isnan(id(bms2_soc).state) || isnan(id(bms1_pwr).state) || isnan(id(bms2_pwr).state)) return {"---"};
+      float pwr = id(bms1_pwr).state + id(bms2_pwr).state;
+      float soc = (id(bms1_soc).state + id(bms2_soc).state) / 2.0;
+      float cap = 3072.0;
+      char buf[32];
+      if (pwr < -5.0) {
+        float hours = (cap * (soc / 100.0)) / (-pwr);
+        int h = (int)hours;
+        int m = (int)((hours - h) * 60);
+        if (h > 99) return {"> 99 год"};
+        snprintf(buf, sizeof(buf), "%d год %02d хв", h, m);
+        return {buf};
+      } else if (pwr > 5.0) {
+        float hours = (cap * ((100.0 - soc) / 100.0)) / pwr;
+        int h = (int)hours;
+        int m = (int)((hours - h) * 60);
+        if (h > 99) return {"> 99 год"};
+        snprintf(buf, sizeof(buf), "Заряд: %d год %02d хв", h, m);
+        return {buf};
+      }
+      return {"Очікування"};
+
+  - platform: template
+    name: "3K Час роботи (АКБ 3)"
+    id: bat3_time
+    update_interval: 5s
+    lambda: |-
+      if (isnan(id(bms3_soc).state) || isnan(id(bms3_pwr).state)) return {"---"};
+      float pwr = id(bms3_pwr).state;
+      float soc = id(bms3_soc).state;
+      float cap = 5324.8;
+      char buf[32];
+      if (pwr < -5.0) {
+        float hours = (cap * (soc / 100.0)) / (-pwr);
+        int h = (int)hours;
+        int m = (int)((hours - h) * 60);
+        if (h > 99) return {"> 99 год"};
+        snprintf(buf, sizeof(buf), "%d год %02d хв", h, m);
+        return {buf};
+      } else if (pwr > 5.0) {
+        float hours = (cap * ((100.0 - soc) / 100.0)) / pwr;
+        int h = (int)hours;
+        int m = (int)((hours - h) * 60);
+        if (h > 99) return {"> 99 год"};
+        snprintf(buf, sizeof(buf), "Заряд: %d год %02d хв", h, m);
+        return {buf};
+      }
+      return {"Очікування"};
