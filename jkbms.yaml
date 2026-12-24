@@ -19,15 +19,15 @@ psram:
 wifi:
   networks:
     - ssid: "MaLuTkA-ext2"
-      password: "ВАШ_ПАРОЛЬ_WIFI_1"
+      password: "Oksana123"
       manual_ip:
         static_ip: 192.168.1.150
         gateway: 192.168.1.1
         subnet: 255.255.255.0
-    - ssid: "НАЗВАНИЕ_WIFI_2"
-      password: "ВАШ_ПАРОЛЬ_WIFI_2"
-    - ssid: "НАЗВАНИЕ_WIFI_3"
-      password: "ВАШ_ПАРОЛЬ_WIFI_3"
+    - ssid: "MaLuTkA-ext3"
+      password: "Oksana 123"
+    - ssid: "MaLuTkA-EXT"
+      password: "Oksana123"
   ap:
     ssid: "JK-BMS-Fallback"
     password: "12345678"
@@ -37,8 +37,8 @@ web_server:
   version: 2
   js_include: "dashboard.js"
   auth:
-    username: хх
-    password: "хххх"
+    username: Okcana
+    password: "Oksana123"
 
 ota:
   - platform: esphome
@@ -53,10 +53,10 @@ logger:
 globals:
   - id: ess_usr
     type: std::string
-    initial_value: '"ВАШ_ЛОГИН_SMARTESS"'
+    initial_value: '"ryabenko"'
   - id: ess_pwd
     type: std::string
-    initial_value: '"ВАШ_ПАРОЛЬ_SMARTESS"'
+    initial_value: '"Oksana123"'
   - id: ess_pn
     type: std::string
     initial_value: '"97014261915384723888"'
