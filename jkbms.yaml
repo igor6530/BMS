@@ -403,7 +403,7 @@ interval:
           on_response:
             then:
               - lambda: |-
-                  if (status_code != 200) {
+                  if (response->status_code != 200) { 
                     id(inv_status).publish_state("Помилка мережі");
                     return;
                   }
