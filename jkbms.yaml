@@ -13,13 +13,21 @@ psram:
   mode: octal
   speed: 80MHz
 
+# =====================================================================
+# 1. НАСТРОЙКИ WI-FI (Основная сеть + 2 резервные сети)
+# =====================================================================
 wifi:
-  ssid: "MaLuTkA-ext2"
-  password: "Oksana123"
-  manual_ip:
-    static_ip: 192.168.1.150
-    gateway: 192.168.1.1
-    subnet: 255.255.255.0
+  networks:
+    - ssid: "MaLuTkA-ext2"
+      password: "ВАШ_ПАРОЛЬ_WIFI_1"
+      manual_ip:
+        static_ip: 192.168.1.150
+        gateway: 192.168.1.1
+        subnet: 255.255.255.0
+    - ssid: "НАЗВАНИЕ_WIFI_2"
+      password: "ВАШ_ПАРОЛЬ_WIFI_2"
+    - ssid: "НАЗВАНИЕ_WIFI_3"
+      password: "ВАШ_ПАРОЛЬ_WIFI_3"
   ap:
     ssid: "JK-BMS-Fallback"
     password: "12345678"
@@ -29,8 +37,8 @@ web_server:
   version: 2
   js_include: "dashboard.js"
   auth:
-    username: Oksana
-    password: "Oksana123"
+    username: хх
+    password: "хххх"
 
 ota:
   - platform: esphome
@@ -38,6 +46,38 @@ ota:
 
 logger:
   level: INFO
+
+# =====================================================================
+# 2. НАСТРОЙКИ ИНВЕРТОРА DATOUBOSS (Учетная запись SmartESS)
+# =====================================================================
+globals:
+  - id: ess_usr
+    type: std::string
+    initial_value: '"ВАШ_ЛОГИН_SMARTESS"'
+  - id: ess_pwd
+    type: std::string
+    initial_value: '"ВАШ_ПАРОЛЬ_SMARTESS"'
+  - id: ess_pn
+    type: std::string
+    initial_value: '"97014261915384723888"'
+  - id: ess_sn
+    type: std::string
+    initial_value: '"9701426191-1"'
+  - id: ess_token
+    type: std::string
+    initial_value: '""'
+  - id: ess_secret
+    type: std::string
+    initial_value: '""'
+
+time:
+  - platform: sntp
+    id: sntp_time
+
+http_request:
+  useragent: esphome/jk-bms
+  timeout: 10s
+  verify_ssl: false
 
 external_components:
   - source: github://syssi/esphome-jk-bms@main
@@ -83,6 +123,29 @@ switch:
     restore_mode: ALWAYS_ON
 
 sensor:
+  # --- Датчики 6-й карточки: Инвертор DatouBoss (4A - 4D) ---
+  - platform: template
+    name: "4A Сонце PV"
+    id: inv_pv
+    unit_of_measurement: "W"
+    accuracy_decimals: 0
+  - platform: template
+    name: "4B Мережа Grid"
+    id: inv_grid
+    unit_of_measurement: "W"
+    accuracy_decimals: 0
+  - platform: template
+    name: "4C Навантаження Load"
+    id: inv_load
+    unit_of_measurement: "W"
+    accuracy_decimals: 0
+  - platform: template
+    name: "4D Струм АКБ інвертора"
+    id: inv_batt_a
+    unit_of_measurement: "A"
+    accuracy_decimals: 1
+
+  # --- Сводные датчики АКБ 1+2 ---
   - platform: template
     name: "12A Середній заряд"
     unit_of_measurement: "%"
@@ -239,6 +302,12 @@ sensor:
 
 text_sensor:
   - platform: template
+    name: "4E Статус інвертора"
+    id: inv_status
+    lambda: |-
+      return {"Очікування"};
+
+  - platform: template
     name: "12E Час роботи 1+2"
     id: bat12_time
     update_interval: 5s
@@ -293,3 +362,82 @@ text_sensor:
         return {buf};
       }
       return {"Очікування"};
+
+# =====================================================================
+# 3. АВТОМАТИЧЕСКИЙ ОПРОС ОБЛАКА SMARTESS (Каждые 15 секунд)
+# =====================================================================
+interval:
+  - interval: 15s
+    then:
+      - lambda: |-
+          if (id(ess_usr) == "ВАШ_ЛОГИН_SMARTESS" || id(ess_usr).empty()) {
+            id(inv_status).publish_state("Вкажіть логін");
+            return;
+          }
+      - http_request.get:
+          url: !lambda |-
+            auto sha1_hex = [](const std::string &in) -> std::string {
+              uint8_t out[20];
+              mbedtls_sha1((const unsigned char*)in.c_str(), in.length(), out);
+              char buf[41];
+              for (int i = 0; i < 20; i++) sprintf(buf + i * 2, "%02x", out[i]);
+              buf[40] = 0;
+              return std::string(buf);
+            };
+            char salt_buf[24];
+            sprintf(salt_buf, "%lld", (long long)esp_timer_get_time() / 1000LL);
+            std::string salt(salt_buf);
+            if (id(ess_token).empty()) {
+              std::string ph = sha1_hex(id(ess_pwd));
+              std::string act = "&action=auth&usr=" + id(ess_usr) + "&company-key=bnrl_frRFjjfAwlvNJ93";
+              std::string sign = sha1_hex(salt + ph + act);
+              return "http://api.dessmonitor.com/public/?sign=" + sign + "&salt=" + salt + act;
+            }
+            auto now = id(sntp_time).now();
+            char date_buf[16] = "2026-12-25";
+            if (now.is_valid()) sprintf(date_buf, "%04d-%02d-%02d", now.year, now.month, now.day_of_month);
+            std::string act = "&action=queryDeviceDataOneDayPaging&pn=" + id(ess_pn) + "&sn=" + id(ess_sn) + "&devcode=2451&devaddr=1&page=0&pagesize=1&date=" + std::string(date_buf);
+            std::string sign = sha1_hex(salt + id(ess_secret) + id(ess_token) + act);
+            return "http://api.dessmonitor.com/public/?sign=" + sign + "&salt=" + salt + "&token=" + id(ess_token) + act;
+          capture_response: true
+          on_response:
+            then:
+              - lambda: |-
+                  if (status_code != 200) {
+                    id(inv_status).publish_state("Помилка мережі");
+                    return;
+                  }
+                  json::parse_json(body, [](JsonObject root) -> bool {
+                    int err = root["err"] | -1;
+                    if (err == 0 && root["dat"].is<JsonObject>()) {
+                      JsonObject dat = root["dat"];
+                      if (dat["token"].is<const char*>()) {
+                        id(ess_token) = std::string(dat["token"].as<const char*>());
+                        id(ess_secret) = std::string(dat["secret"].as<const char*>());
+                        id(inv_status).publish_state("Авторизовано");
+                      } else if (dat["row"].is<JsonArray>() && dat["row"].size() > 0) {
+                        JsonArray titles = dat["title"];
+                        JsonArray fields = dat["row"][0]["field"];
+                        float pv = 0, gr = 0, ld = 0, ba = 0;
+                        for (size_t i = 0; i < titles.size() && i < fields.size(); i++) {
+                          std::string t = titles[i]["title"] | "";
+                          for (auto &c : t) c = tolower(c);
+                          float val = atof(fields[i] | "0");
+                          if (t.find("pv") != std::string::npos && t.find("power") != std::string::npos) pv += val;
+                          if (t.find("grid") != std::string::npos && t.find("power") != std::string::npos) gr = val;
+                          if (t.find("load") != std::string::npos && t.find("power") != std::string::npos) ld = val;
+                          if (t.find("battery") != std::string::npos && t.find("current") != std::string::npos) ba = val;
+                        }
+                        id(inv_pv).publish_state(pv);
+                        id(inv_grid).publish_state(gr);
+                        id(inv_load).publish_state(ld);
+                        id(inv_batt_a).publish_state(ba);
+                        id(inv_status).publish_state("Норма");
+                      }
+                    } else if (err == 12 || err == 13) {
+                      id(ess_token) = "";
+                    } else {
+                      id(inv_status).publish_state("Помилка API");
+                    }
+                    return true;
+                  });
