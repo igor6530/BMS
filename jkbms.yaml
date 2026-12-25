@@ -409,9 +409,12 @@ interval:
             };
 
 
-            char salt_buf[24];
-            sprintf(salt_buf, "%lld", (long long)esp_timer_get_time() / 1000LL);
-            std::string salt(salt_buf);
+              auto now_ts = id(sntp_time).now();
+              long long ts_ms = now_ts.is_valid() ? ((long long)now_ts.timestamp * 1000LL + (millis() % 1000)) : ((long long)millis() + 1766675000000LL);
+              char salt_buf[32];
+              sprintf(salt_buf, "%lld", ts_ms);
+              std::string salt(salt_buf);
+
             if (id(ess_token).empty()) {
               std::string ph = sha1_hex(id(ess_pwd));
               std::string act = "&action=auth&usr=" + id(ess_usr) + "&company-key=bnrl_frRFjjfAwlvNJ93";
