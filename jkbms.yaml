@@ -408,7 +408,7 @@ interval:
             sprintf(salt_buf, "%lld", (long long)esp_timer_get_time() / 1000LL);
             std::string salt(salt_buf);
             if (id(ess_token).empty()) {
-              std::stрring ph = sha1_hex(id(ess_pwd));
+              std::string ph = sha1_hex(id(ess_pwd));
               std::string act = "&action=auth&usr=" + id(ess_usr) + "&company-key=bnrl_frRFjjfAwlvNJ93";
               std::string sign = sha1_hex(salt + ph + act);
               return "http://api.dessmonitor.com/public/?sign=" + sign + "&salt=" + salt + act;
