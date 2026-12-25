@@ -424,8 +424,9 @@ interval:
             std::string act = "&action=queryDeviceDataOneDayPaging&pn=" + id(ess_pn) + "&sn=" + id(ess_sn) + "&devcode=2451&devaddr=1&page=0&pagesize=1&date=" + std::string(date_buf);
             std::string sign = sha1_hex(salt + id(ess_secret) + id(ess_token) + act);
             return "https://api.dessmonitor.com/public/?sign=" + sign + "&salt=" + salt + "&token=" + id(ess_token) + qact;
-          capture_response: true
-          on_response:
+            }
+            capture_response: true
+            on_response:
             then:
               - lambda: |-
                   if (response->status_code != 200) { 
