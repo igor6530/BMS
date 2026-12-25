@@ -5,12 +5,13 @@ esphome:
 esp32:
   board: esp32-s3-devkitc-1
   variant: esp32s3
-  flash_size: 16MB
+  flash_size: 16MB 
   framework:
     type: esp-idf
     sdkconfig_options:
       CONFIG_ESP_TLS_INSECURE: "y"
       CONFIG_ESP_TLS_SKIP_SERVER_CERT_VERIFY: "y"
+      CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC: "y"
 
 psram:
   mode: octal
