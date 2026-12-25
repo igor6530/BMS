@@ -417,13 +417,13 @@ interval:
               std::string act = "&action=auth&usr=" + id(ess_usr) + "&company-key=bnrl_frRFjjfAwlvNJ93";
               std::string sign = sha1_hex(salt + ph + act);
               return "https://web.dessmonitor.com/public/?sign=" + sign + "&salt=" + salt + act;
-            }
+            } else {
             auto now = id(sntp_time).now();
             char date_buf[16] = "2026-12-25";
             if (now.is_valid()) sprintf(date_buf, "%04d-%02d-%02d", now.year, now.month, now.day_of_month);
             std::string act = "&action=queryDeviceDataOneDayPaging&pn=" + id(ess_pn) + "&sn=" + id(ess_sn) + "&devcode=2451&devaddr=1&page=0&pagesize=1&date=" + std::string(date_buf);
             std::string sign = sha1_hex(salt + id(ess_secret) + id(ess_token) + act);
-            return "http://api.dessmonitor.com/public/?sign=" + sign + "&salt=" + salt + "&token=" + id(ess_token) + act;
+            return "https://api.dessmonitor.com/public/?sign=" + sign + "&salt=" + salt + "&token=" + id(ess_token) + act;
           capture_response: true
           on_response:
             then:
@@ -468,6 +468,6 @@ interval:
                      id(ess_token) = "";
                     }
                        
-                    }
+                    
                     return true;
                   });
