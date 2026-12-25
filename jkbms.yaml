@@ -8,6 +8,9 @@ esp32:
   flash_size: 16MB
   framework:
     type: esp-idf
+    sdkconfig_options:
+      CONFIG_ESP_TLS_INSECURE: "y"
+      CONFIG_ESP_TLS_SKIP_SERVER_CERT_VERIFY: "y"
 
 psram:
   mode: octal
@@ -411,7 +414,7 @@ interval:
               std::string ph = sha1_hex(id(ess_pwd));
               std::string act = "&action=auth&usr=" + id(ess_usr) + "&company-key=bnrl_frRFjjfAwlvNJ93";
               std::string sign = sha1_hex(salt + ph + act);
-              return "http://api.dessmonitor.com/public/?sign=" + sign + "&salt=" + salt + act;
+              return "https://web.dessmonitor.com/public/?sign=" + sign + "&salt=" + salt + act;
             }
             auto now = id(sntp_time).now();
             char date_buf[16] = "2026-12-25";
