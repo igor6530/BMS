@@ -462,7 +462,12 @@ interval:
                     } else if (err == 12 || err == 13) {
                       id(ess_token) = "";
                     } else {
-                      id(inv_status).publish_state("Помилка API");
+                     char eb[48];
+                     snprintf(eb, sizeof(eb), "Помилка %d: %s", err, root["desc"] | "API");
+                     id(inv_status).publish_state(eb);
+                     id(ess_token) = "";
+                    }
+                       
                     }
                     return true;
                   });
