@@ -28,8 +28,9 @@ wifi:
         static_ip: 192.168.1.150
         gateway: 192.168.1.1
         subnet: 255.255.255.0
+        dns1: 8.8.8.8
     - ssid: "MaLuTkA-ext3"
-      password: "Oksana 123"
+      password: "Oksana123"
     - ssid: "MaLuTkA-EXT"
       password: "Oksana123"
   ap:
