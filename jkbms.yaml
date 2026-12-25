@@ -417,7 +417,7 @@ interval:
 
             if (id(ess_token).empty()) {
               std::string ph = sha1_hex(id(ess_pwd));
-              std::string act = "&action=auth&usr=" + id(ess_usr) + "&company-key=bnrl_frRFjjfAwlvNJ93";
+              std::string act = "&action=auth&usr=" + id(ess_usr) + "&company-key=bnrl_frRFjEz8Mkn";
               std::string sign = sha1_hex(salt + ph + act);
               return "https://web.dessmonitor.com/public/?sign=" + sign + "&salt=" + salt + act;
             } else {
