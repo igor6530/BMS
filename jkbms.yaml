@@ -425,8 +425,8 @@ interval:
             std::string sign = sha1_hex(salt + id(ess_secret) + id(ess_token) + act);
             return "https://api.dessmonitor.com/public/?sign=" + sign + "&salt=" + salt + "&token=" + id(ess_token) + act;
             }
-            capture_response: true
-            on_response:
+          capture_response: true
+          on_response:
             then:
               - lambda: |-
                   if (response->status_code != 200) { 
