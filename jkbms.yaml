@@ -383,8 +383,12 @@ interval:
             - http_request.post:
                 url: "https://solar.siseli.com/apis/login/account"
                 request_headers:
-                  Content-Type: "application/json"
+                  Content-Type: "application/json; charset=utf-8"
+                  IOT-Open-AppID: "rBrTRfAPXz"
+                  IOT-Open-Nonce: "c34NsKjfW6ZECvc1X7H4H8OSzsRpLfRb"
+                  IOT-Open-Sign: "924bf29297169857ab1e63d821f2727f"
                   User-Agent: "Mozilla/5.0"
+
                 body: '{"account":"ryabenko","password":"2b4dc33e13cf4bb96962c5645e9ef86a"}'
                 capture_response: true
                 on_response:
