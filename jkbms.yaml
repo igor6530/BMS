@@ -375,103 +375,55 @@ text_sensor:
 
 interval:
   - interval: 15s
-
     then:
-      - lambda: |-
-          if (id(ess_usr) == "ВАШ_ЛОГИН_SMARTESS" || id(ess_usr).empty()) {
-            id(inv_status).publish_state("Вкажіть логін");
-            return;
-          }
       - http_request.get:
-          url: !lambda |-
-            auto sha1_hex = [](const std::string &in) -> std::string {
-              uint32_t h[5]={0x67452301,0xEFCDAB89,0x98BADCFE,0x10325476,0xC3D2E1F0};
-              std::vector<uint8_t> m(in.begin(),in.end());
-              uint64_t bl=m.size()*8ULL; m.push_back(0x80);
-              while(m.size()%64!=56) m.push_back(0);
-              for(int i=7;i>=0;i--) m.push_back((bl>>(i*8))&0xFF);
-              auto rl=[](uint32_t v,int b){return (v<<b)|(v>>(32-b));};
-              for(size_t o=0;o<m.size();o+=64){
-                uint32_t w[80];
-                for(int i=0;i<16;i++) w[i]=(m[o+i*4]<<24)|(m[o+i*4+1]<<16)|(m[o+i*4+2]<<8)|m[o+i*4+3];
-                for(int i=16;i<80;i++) w[i]=rl(w[i-3]^w[i-8]^w[i-14]^w[i-16],1);
-                uint32_t a=h[0],b=h[1],c=h[2],d=h[3],e=h[4];
-                for(int i=0;i<80;i++){
-                  uint32_t f=i<20?(b&c)|((~b)&d):(i<40?b^c^d:(i<60?(b&c)|(b&d)|(c&d):b^c^d));
-                  uint32_t k=i<20?0x5A827999:(i<40?0x6ED9EBA1:(i<60?0x8F1BBCDC:0xCA62C1D6));
-                  uint32_t t=rl(a,5)+f+e+k+w[i]; e=d; d=c; c=rl(b,30); b=a; a=t;
-                }
-                h[0]+=a; h[1]+=b; h[2]+=c; h[3]+=d; h[4]+=e;
-              }
-              char buf[41];
-              sprintf(buf,"%08x%08x%08x%08x%08x",h[0],h[1],h[2],h[3],h[4]);
-              return std::string(buf);
-            };
-
-
-              auto now_ts = id(sntp_time).now();
-              long long ts_ms = now_ts.is_valid() ? ((long long)now_ts.timestamp * 1000LL + (millis() % 1000)) : ((long long)millis() + 1766675000000LL);
-              char salt_buf[32];
-              sprintf(salt_buf, "%lld", ts_ms);
-              std::string salt(salt_buf);
-
-            if (id(ess_token).empty()) {
-              std::string ph = sha1_hex(id(ess_pwd));
-              std::string act = "&action=auth&usr=" + id(ess_usr) + "&company-key=bnrl_frRFjEz8Mkn";
-              std::string sign = sha1_hex(salt + ph + act);
-              return "https://web.dessmonitor.com/public/?sign=" + sign + "&salt=" + salt + act;
-            } else {
-            auto now = id(sntp_time).now();
-            char date_buf[16] = "2026-12-25";
-            if (now.is_valid()) sprintf(date_buf, "%04d-%02d-%02d", now.year, now.month, now.day_of_month);
-            std::string act = "&action=queryDeviceDataOneDayPaging&pn=" + id(ess_pn) + "&sn=" + id(ess_sn) + "&devcode=2451&devaddr=1&page=0&pagesize=1&date=" + std::string(date_buf);
-            std::string sign = sha1_hex(salt + id(ess_secret) + id(ess_token) + act);
-            return "https://api.dessmonitor.com/public/?sign=" + sign + "&salt=" + salt + "&token=" + id(ess_token) + act;
-            }
+          url: "https://siseli.com"
+          headers:
+            IOT-Token: "570A852FF16E12E0DB87ECE0EEC2BDA4"
+            User-Agent: "Mozilla/5.0"
           capture_response: true
           on_response:
             then:
               - lambda: |-
-                  if (response->status_code != 200) { 
-                    id(inv_status).publish_state("Помилка мережі");
+                  if (response->status_code != 200) {
+                    char eb[32];
+                    snprintf(eb, sizeof(eb), "HTTP %d", response->status_code);
+                    id(inv_status).publish_state(eb);
                     return;
                   }
-                  json::parse_json(body, [](JsonObject root) -> bool {
-                    int err = root["err"] | -1;
-                    if (err == 0 && root["dat"].is<JsonObject>()) {
-                      JsonObject dat = root["dat"];
-                      if (dat["token"].is<const char*>()) {
-                        id(ess_token) = std::string(dat["token"].as<const char*>());
-                        id(ess_secret) = std::string(dat["secret"].as<const char*>());
-                        id(inv_status).publish_state("Авторизовано");
-                      } else if (dat["row"].is<JsonArray>() && dat["row"].size() > 0) {
-                        JsonArray titles = dat["title"];
-                        JsonArray fields = dat["row"][0]["field"];
-                        float pv = 0, gr = 0, ld = 0, ba = 0;
-                        for (size_t i = 0; i < titles.size() && i < fields.size(); i++) {
-                          std::string t = titles[i]["title"] | "";
-                          for (auto &c : t) c = tolower(c);
-                          float val = atof(fields[i] | "0");
-                          if (t.find("pv") != std::string::npos && t.find("power") != std::string::npos) pv += val;
-                          if (t.find("grid") != std::string::npos && t.find("power") != std::string::npos) gr = val;
-                          if (t.find("load") != std::string::npos && t.find("power") != std::string::npos) ld = val;
-                          if (t.find("battery") != std::string::npos && t.find("current") != std::string::npos) ba = val;
-                        }
-                        id(inv_pv).publish_state(pv);
-                        id(inv_grid).publish_state(gr);
-                        id(inv_load).publish_state(ld);
-                        id(inv_batt_a).publish_state(ba);
-                        id(inv_status).publish_state("Норма");
-                      }
-                    } else if (err == 12 || err == 13) {
-                      id(ess_token) = "";
-                    } else {
-                     char eb[48];
-                     snprintf(eb, sizeof(eb), "Помилка %d: %s", err, root["desc"] | "API");
-                     id(inv_status).publish_state(eb);
-                     id(ess_token) = "";
-                    }
-                       
+                  JsonDocument doc;
+                  if (deserializeJson(doc, body) != DeserializationError::Ok) {
+                    id(inv_status).publish_state("Помилка JSON");
+                    return;
+                  }
+                  int code = doc["code"] | -1;
+                  if (code == 0) {
+                    JsonObject f = doc["data"]["fields"];
+                    float pv_w = (f["pvPower"]["value"].as<std::string>().empty() ? 0.0f : atof(f["pvPower"]["value"].as<std::string>().c_str())) * 1000.0f;
+                    if (pv_w == 0.0f && f["pvPower"]["value"].is<float>()) pv_w = f["pvPower"]["value"].as<float>() * 1000.0f;
+                    float ac_v = f["acInputVoltage"]["value"] | atof(f["acInputVoltage"]["value"].as<std::string>().c_str());
+                    float out_v = f["outputVoltage"]["value"] | atof(f["outputVoltage"]["value"].as<std::string>().c_str());
+                    float load_pct = f["outputLoadPercent"]["value"] | atof(f["outputLoadPercent"]["value"].as<std::string>().c_str());
+                    float load_w = (load_pct / 100.0f) * 6200.0f;
+                    float bat_v = f["batteryVoltage"]["value"] | atof(f["batteryVoltage"]["value"].as<std::string>().c_str());
+                    float chg_a = f["batteryChargingCurrent"]["value"] | atof(f["batteryChargingCurrent"]["value"].as<std::string>().c_str());
+                    float dis_a = f["batteryDischargeCurrent"]["value"] | atof(f["batteryDischargeCurrent"]["value"].as<std::string>().c_str());
+                    float grid_w = (ac_v > 100.0f) ? (load_w + chg_a * bat_v - pv_w) : 0.0f;
+                    if (grid_w < 0.0f) grid_w = 0.0f;
+
+                    id(inv_pv_power).publish_state(pv_w);
+                    id(inv_grid_power).publish_state(grid_w);
+                    id(inv_load_power).publish_state(load_w);
+                    id(inv_ac_in_v).publish_state(ac_v);
+                    id(inv_ac_out_v).publish_state(out_v);
+                    id(inv_bat_cur).publish_state(chg_a > 0 ? chg_a : -dis_a);
+                    id(inv_status).publish_state("Норма");
+                  } else {
+                    char eb[48];
+                    snprintf(eb, sizeof(eb), "Код %d: %s", code, doc["message"] | "API");
+                    id(inv_status).publish_state(eb);
+                  }
+
                     
                     return true;
                   });
