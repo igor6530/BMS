@@ -422,6 +422,5 @@ interval:
                     id(inv_status).publish_state(eb);
                   }
 
-                  } 
-                    return true;
-                  });
+                
+                    
