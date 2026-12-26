@@ -377,8 +377,8 @@ interval:
   - interval: 15s
     then:
       - http_request.get:
-          url: "https://siseli.com"
-          headers:
+          url: "https://solar.siseli.com/apis/deviceState/simple/state/latest/v1?deviceId=5238902484538"
+          request_headers:
             IOT-Token: "570A852FF16E12E0DB87ECE0EEC2BDA4"
             User-Agent: "Mozilla/5.0"
           capture_response: true
