@@ -395,7 +395,10 @@ interval:
                           if (deserializeJson(doc, body) == DeserializationError::Ok && (doc["code"] | -1) == 0) {
                             id(ess_token) = doc["data"]["accessToken"].as<std::string>();
                           } else {
-                            id(inv_status).publish_state("Помилка входу");
+                            char eb[48];
+                          snprintf(eb, sizeof(eb), "Вхід %d: %s", doc["code"] | -1, doc["message"] | "err");
+                          id(inv_status).publish_state(eb);
+
                           }
                         } else {
                           char eb[32];
