@@ -406,7 +406,7 @@ interval:
             - http_request.get:
                 url: "https://solar.siseli.com/apis/deviceState/simple/state/latest/v1?deviceId=5238902484538"
                 request_headers:
-                  IOT-Token: !lambda 'return id(ess_token);'
+                  IOT-Token: !lambda 'return id(ess_token).c_str();'
                   User-Agent: "Mozilla/5.0"
                 capture_response: true
                 on_response:
