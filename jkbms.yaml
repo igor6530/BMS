@@ -376,51 +376,80 @@ text_sensor:
 interval:
   - interval: 15s
     then:
-      - http_request.get:
-          url: "https://solar.siseli.com/apis/deviceState/simple/state/latest/v1?deviceId=5238902484538"
-          request_headers:
-            IOT-Token: "570A852FF16E12E0DB87ECE0EEC2BDA4"
-            User-Agent: "Mozilla/5.0"
-          capture_response: true
-          on_response:
-            then:
-              - lambda: |-
-                  if (response->status_code != 200) {
-                    char eb[32];
-                    snprintf(eb, sizeof(eb), "HTTP %d", response->status_code);
-                    id(inv_status).publish_state(eb);
-                    return;
-                  }
-                  JsonDocument doc;
-                  if (deserializeJson(doc, body) != DeserializationError::Ok) {
-                    id(inv_status).publish_state("Помилка JSON");
-                    return;
-                  }
-                  int code = doc["code"] | -1;
-                  if (code == 0) {
-                    JsonObject f = doc["data"]["fields"];
-                    float pv_w = (f["pvPower"]["value"].as<std::string>().empty() ? 0.0f : atof(f["pvPower"]["value"].as<std::string>().c_str())) * 1000.0f;
-                    if (pv_w == 0.0f && f["pvPower"]["value"].is<float>()) pv_w = f["pvPower"]["value"].as<float>() * 1000.0f;
-                    float ac_v = f["acInputVoltage"]["value"] | atof(f["acInputVoltage"]["value"].as<std::string>().c_str());
-                    float out_v = f["outputVoltage"]["value"] | atof(f["outputVoltage"]["value"].as<std::string>().c_str());
-                    float load_pct = f["outputLoadPercent"]["value"] | atof(f["outputLoadPercent"]["value"].as<std::string>().c_str());
-                    float load_w = (load_pct / 100.0f) * 6200.0f;
-                    float bat_v = f["batteryVoltage"]["value"] | atof(f["batteryVoltage"]["value"].as<std::string>().c_str());
-                    float chg_a = f["batteryChargingCurrent"]["value"] | atof(f["batteryChargingCurrent"]["value"].as<std::string>().c_str());
-                    float dis_a = f["batteryDischargeCurrent"]["value"] | atof(f["batteryDischargeCurrent"]["value"].as<std::string>().c_str());
-                    float grid_w = (ac_v > 100.0f) ? (load_w + chg_a * bat_v - pv_w) : 0.0f;
-                    if (grid_w < 0.0f) grid_w = 0.0f;
-                    id(inv_pv).publish_state(pv_w);
-                    id(inv_grid).publish_state(grid_w);
-                    id(inv_load).publish_state(load_w);
-                    id(inv_batt_a).publish_state(chg_a > 0 ? chg_a : -dis_a);
-                    id(inv_status).publish_state("Норма");
+      - if:
+          condition:
+            lambda: 'return id(ess_token).empty();'
+          then:
+            - http_request.post:
+                url: "https://solar.siseli.com/apis/login/account"
+                request_headers:
+                  Content-Type: "application/json"
+                  User-Agent: "Mozilla/5.0"
+                body: '{"account":"ryabenko","password":"2b4dc33e13cf4bb96962c5645e9ef86a"}'
+                capture_response: true
+                on_response:
+                  then:
+                    - lambda: |-
+                        if (response->status_code == 200) {
+                          JsonDocument doc;
+                          if (deserializeJson(doc, body) == DeserializationError::Ok && (doc["code"] | -1) == 0) {
+                            id(ess_token) = doc["data"]["accessToken"].as<std::string>();
+                          } else {
+                            id(inv_status).publish_state("Помилка входу");
+                          }
+                        } else {
+                          char eb[32];
+                          snprintf(eb, sizeof(eb), "Вхід HTTP %d", response->status_code);
+                          id(inv_status).publish_state(eb);
+                        }
+          else:
+            - http_request.get:
+                url: "https://solar.siseli.com/apis/deviceState/simple/state/latest/v1?deviceId=5238902484538"
+                request_headers:
+                  IOT-Token: !lambda 'return id(ess_token);'
+                  User-Agent: "Mozilla/5.0"
+                capture_response: true
+                on_response:
+                  then:
+                    - lambda: |-
+                        if (response->status_code != 200) {
+                          char eb[32];
+                          snprintf(eb, sizeof(eb), "HTTP %d", response->status_code);
+                          id(inv_status).publish_state(eb);
+                          id(ess_token) = "";
+                          return;
+                        }
+                        JsonDocument doc;
+                        if (deserializeJson(doc, body) != DeserializationError::Ok) {
+                          id(inv_status).publish_state("Помилка JSON");
+                          return;
+                        }
+                        int code = doc["code"] | -1;
+                        if (code == 0) {
+                          JsonObject f = doc["data"]["fields"];
+                          float pv_w = (f["pvPower"]["value"].as<std::string>().empty() ? 0.0f : atof(f["pvPower"]["value"].as<std::string>().c_str())) * 1000.0f;
+                          if (pv_w == 0.0f && f["pvPower"]["value"].is<float>()) pv_w = f["pvPower"]["value"].as<float>() * 1000.0f;
+                          float ac_v = f["acInputVoltage"]["value"] | atof(f["acInputVoltage"]["value"].as<std::string>().c_str());
+                          float out_v = f["outputVoltage"]["value"] | atof(f["outputVoltage"]["value"].as<std::string>().c_str());
+                          float load_pct = f["outputLoadPercent"]["value"] | atof(f["outputLoadPercent"]["value"].as<std::string>().c_str());
+                          float load_w = (load_pct / 100.0f) * 6200.0f;
+                          float bat_v = f["batteryVoltage"]["value"] | atof(f["batteryVoltage"]["value"].as<std::string>().c_str());
+                          float chg_a = f["batteryChargingCurrent"]["value"] | atof(f["batteryChargingCurrent"]["value"].as<std::string>().c_str());
+                          float dis_a = f["batteryDischargeCurrent"]["value"] | atof(f["batteryDischargeCurrent"]["value"].as<std::string>().c_str());
+                          float grid_w = (ac_v > 100.0f) ? (load_w + chg_a * bat_v - pv_w) : 0.0f;
+                          if (grid_w < 0.0f) grid_w = 0.0f;
 
-                  } else {
-                    char eb[48];
-                    snprintf(eb, sizeof(eb), "Код %d: %s", code, doc["message"] | "API");
-                    id(inv_status).publish_state(eb);
-                  }
+                          id(inv_pv).publish_state(pv_w);
+                          id(inv_grid).publish_state(grid_w);
+                          id(inv_load).publish_state(load_w);
+                          id(inv_batt_a).publish_state(chg_a > 0 ? chg_a : -dis_a);
+                          id(inv_status).publish_state("Норма");
+                        } else {
+                          id(ess_token) = "";
+                          char eb[48];
+                          snprintf(eb, sizeof(eb), "Код %d: %s", code, doc["message"] | "API");
+                          id(inv_status).publish_state(eb);
+                        }
 
                 
                     
